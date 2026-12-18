@@ -1,7 +1,7 @@
 import React, { JSX } from 'react';
 import CookieModal, { CookieModalProps } from './CookieModal';
 import CookiePopup, { CookiePopupProps } from './CookiePopup';
-import { getCookieValue, setCookieValue } from '../utils/cookies';
+import { readSiteWideCookie, saveSiteWideCookie } from '../utils/cookies';
 import { CookieContext, CookieContextProps } from '../context/cookie.context';
 
 const expiration = 90;
@@ -23,7 +23,7 @@ const withCookieProvider =
     const [history, setHistory] = React.useState<any>([]);
 
     React.useEffect(() => {
-      const cookie = getCookieValue(cName);
+      const cookie = readSiteWideCookie(cName, expiration);
 
       if (cookie) {
         const { analytics, advertising, functional, marketing } = JSON.parse(cookie);
@@ -60,7 +60,7 @@ const withCookieProvider =
           setFunctional(functional);
           setMarketing(marketing);
           setCookieControlVisible(false);
-          setCookieValue(
+          saveSiteWideCookie(
             cName,
             JSON.stringify({ analytics, advertising, functional, marketing }),
             expiration

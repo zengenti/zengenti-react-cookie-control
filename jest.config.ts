@@ -4,20 +4,23 @@
  */
 
 export default {
-  globals: {
-    window: {},
-    extensionsToTreatAsEsm: [".ts"],
-    document: {
-      cookie: "",
-    },
-    navigator: {
-      cookieEnabled: true,
-    },
+  // jsdom gives a real cookie jar (paths, expiry) and localStorage
+  testEnvironment: "jsdom",
+  testEnvironmentOptions: { url: "https://example.com/" },
+  transform: {
+    "^.+\\.tsx?$": [
+      "ts-jest",
+      {
+        tsconfig: {
+          jsx: "react",
+          esModuleInterop: true,
+          allowSyntheticDefaultImports: true,
+          strict: true,
+          skipLibCheck: true,
+          types: ["jest", "node"],
+        },
+      },
+    ],
   },
-  // this preset is absurdly important and (for me) was really a PITA to discover!
-  preset: "ts-jest/presets/default-esm",
-
-  // also important to not have anything in here
-  transformIgnorePatterns: [],
   testPathIgnorePatterns: ["/node_modules/", "dist"],
 };
