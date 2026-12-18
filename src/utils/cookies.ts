@@ -29,7 +29,7 @@ export const getCookies = (): { [key: string]: string } => {
           const parts = val.split("=");
           const key = parts[0].trim();
           const value = parts[1].trim();
-          if (key in obj) return obj;
+          if (Object.prototype.hasOwnProperty.call(obj, key)) return obj;
           return {
             ...obj,
             [key]: value,
@@ -172,7 +172,8 @@ export const saveSiteWideCookie = (
  *   once per browser, and also moves a lone folder copy so it applies on
  *   every page.
  * - Saved by this version before: the site-wide copy is the latest choice.
- *   Any folder copies are deleted.
+ *   Any folder copies are deleted. If the site-wide copy has expired, the
+ *   remaining folder value is written back site-wide.
  *
  * If localStorage is unavailable the marker cannot be kept, so a lone copy
  * is left as it is rather than re-saved (and its expiry extended) on every
@@ -193,11 +194,10 @@ export const readSiteWideCookie = (
     return value;
   }
 
-  if (values.length === 1) return values[0];
-
+  // The site-wide copy is listed last. If it has expired, the last copy is
+  // the shallowest folder copy, which is then written back site-wide.
   const value = values[values.length - 1];
   clearFolderCookies(key);
-  // The site-wide copy may have expired, leaving only folder copies
   if (getCookieValues(key).length === 0) {
     setCookieValue(key, value, expiresInDays);
   }

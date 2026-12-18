@@ -112,6 +112,13 @@ describe("reading cookies", () => {
     expect(getCookieValue("myCookie")).toBe("cookieValue");
   });
 
+  test("cookies named like Object.prototype properties are read", () => {
+    document.cookie = "toString=t";
+    document.cookie = "constructor=c";
+    expect(getCookieValue("toString")).toBe("t");
+    expect(getCookieValue("constructor")).toBe("c");
+  });
+
   test("getCookieValue returns undefined for a missing cookie", () => {
     expect(getCookieValue("invalid")).toBeUndefined();
   });
@@ -205,12 +212,25 @@ describe("cleaning up folder cookies from older versions (AC7)", () => {
     expect(getCookieValues(NAME)).toEqual(["blog"]);
   });
 
-  test("once saved by this version, a single cookie is read as-is", () => {
+  test("once saved by this version, a single site-wide cookie is not rewritten", () => {
     saveSiteWideCookie(NAME, "only", 90);
+    visit("/blog/post");
     const write = jest.spyOn(document, "cookie", "set");
     expect(readSiteWideCookie(NAME, 90)).toBe("only");
-    expect(write).not.toHaveBeenCalled();
+    expect(write.mock.calls.some(([v]) => v.includes("only"))).toBe(false);
     write.mockRestore();
+  });
+
+  test("if the site-wide copy has expired and one folder copy is left, it is restored site-wide", () => {
+    saveSiteWideCookie(NAME, "new", 90);
+    setLegacyCookie("/blog/post", "a");
+    clearCookie(NAME); // site-wide copy expires
+
+    visit("/blog/post");
+    expect(getCookieValues(NAME)).toEqual(["a"]);
+    expect(readSiteWideCookie(NAME, 90)).toBe("a");
+    visit("/pricing");
+    expect(getCookieValues(NAME)).toEqual(["a"]);
   });
 
   test("if the site-wide copy has expired, the folder value is kept site-wide", () => {

@@ -48,7 +48,8 @@ export declare const saveSiteWideCookie: (key: string, value: string, expiresInD
  *   once per browser, and also moves a lone folder copy so it applies on
  *   every page.
  * - Saved by this version before: the site-wide copy is the latest choice.
- *   Any folder copies are deleted.
+ *   Any folder copies are deleted. If the site-wide copy has expired, the
+ *   remaining folder value is written back site-wide.
  *
  * If localStorage is unavailable the marker cannot be kept, so a lone copy
  * is left as it is rather than re-saved (and its expiry extended) on every
