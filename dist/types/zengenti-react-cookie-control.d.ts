@@ -38,7 +38,8 @@ declare const useCookieControl: () => {
  */
 declare const getCookieValue: (key: string) => string;
 /**
- * Set cookie value
+ * Set cookie value. The cookie applies to the whole site ("/") unless
+ * another path is given.
  */
 declare const setCookieValue: (key: string, value: string, expiresInDays?: number, path?: string) => void;
 

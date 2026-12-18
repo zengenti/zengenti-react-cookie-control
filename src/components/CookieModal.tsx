@@ -80,6 +80,11 @@ const CookieModal = ({ modal, config }: CookieModalProps) => {
 
   const elModalRef = React.useRef<HTMLDivElement>(null);
 
+  // Keep the latest save handler so Escape / click outside save the
+  // preferences as currently toggled, not as they were when the modal opened
+  const doUpdatePreferencesRef = React.useRef(doUpdatePreferences);
+  doUpdatePreferencesRef.current = doUpdatePreferences;
+
   React.useEffect(() => {
     if (!isUpdatePreferencesVisible || !elModalRef.current) return;
 
@@ -87,13 +92,13 @@ const CookieModal = ({ modal, config }: CookieModalProps) => {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        doUpdatePreferences();
+        doUpdatePreferencesRef.current();
       }
     };
 
     const onClickOutside = (e: MouseEvent) => {
       if (modalEl && !modalEl.contains(e.target as Node)) {
-        doUpdatePreferences();
+        doUpdatePreferencesRef.current();
       }
     };
 
